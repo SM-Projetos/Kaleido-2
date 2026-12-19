@@ -7,21 +7,21 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Qml Quick Multimedia)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick Multimedia)
 
-qt_standard_project_setup(REQUIRES 6.5)
+qt_standard_project_setup(REQUIRES 6.8)
 
 qt_add_executable(kaleido
     src/main.cpp
-    src/audio/AudioInputWorker.cpp
-    src/audio/AudioInputWorker.h
+    src/audio/AudioBufferWorker.cpp
+    src/audio/AudioBufferWorker.h
     src/audio/AudioEngine.cpp
     src/audio/AudioEngine.h
     src/audio/FftProcessor.cpp
     src/audio/FftProcessor.h
+    src/audio/SpectrumFrame.h
     src/visualization/SpectrumItem.cpp
     src/visualization/SpectrumItem.h
-    src/visualization/SpectrumFrame.h
 )
 
 qt_add_qml_module(kaleido
