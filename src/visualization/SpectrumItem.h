@@ -3,7 +3,6 @@
 #include "../audio/SpectrumFrame.h"
 
 #include <QQuickItem>
-#include <memory>
 
 namespace Kaleido {
 
@@ -17,6 +16,7 @@ public:
     explicit SpectrumItem(QQuickItem* parent = nullptr);
 
     void setFrame(SpectrumFrame* frame) noexcept { m_frame = frame; }
+    Q_INVOKABLE void requestUpdate() { update(); }
 
     QColor lowColor() const { return m_lowColor; }
     QColor highColor() const { return m_highColor; }
