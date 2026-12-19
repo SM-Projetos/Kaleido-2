@@ -44,3 +44,17 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 install(TARGETS kaleido RUNTIME DESTINATION bin)
+
+include(CTest)
+if(BUILD_TESTING)
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
+    qt_add_executable(test_fft
+        tests/test_fft.cpp
+        src/audio/FftProcessor.cpp
+        src/audio/FftProcessor.h
+        src/audio/SpectrumFrame.h
+    )
+    target_include_directories(test_fft PRIVATE src)
+    target_link_libraries(test_fft PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME fft COMMAND test_fft)
+endif()
