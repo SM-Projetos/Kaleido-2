@@ -29,6 +29,8 @@ jobs:
           target: desktop
           arch: linux_gcc_64
           modules: qtmultimedia
+          aqtversion: '>=3.2.0'
+          cache: true
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
