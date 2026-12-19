@@ -10,7 +10,6 @@ ApplicationWindow {
     minimumHeight: 400
     visible: true
     title: "Kaleido"
-
     color: "#10131b"
 
     Column {
@@ -18,27 +17,21 @@ ApplicationWindow {
         anchors.margins: 32
         spacing: 18
 
-        Row {
-            width: parent.width
-            spacing: 12
-
-            Column {
-                spacing: 4
-                Text {
-                    text: "Kaleido"
-                    color: "#f4f6fb"
-                    font.pixelSize: 28
-                    font.weight: Font.DemiBold
-                }
-                Text {
-                    text: audioEngine.inputAvailable
-                          ? "Capturando a entrada de áudio padrão"
-                          : "Aguardando entrada de áudio"
-                    color: audioEngine.inputAvailable ? "#72d6a0" : "#a4adbd"
-                    font.pixelSize: 13
-                }
+        Column {
+            spacing: 4
+            Text {
+                text: "Kaleido"
+                color: "#f4f6fb"
+                font.pixelSize: 28
+                font.weight: Font.DemiBold
             }
-            Item { width: 1; height: 1 }
+            Text {
+                text: audioEngine.inputAvailable
+                      ? "Capturando a entrada de áudio padrão"
+                      : "Aguardando entrada de áudio"
+                color: audioEngine.inputAvailable ? "#72d6a0" : "#a4adbd"
+                font.pixelSize: 13
+            }
         }
 
         Rectangle {
@@ -52,6 +45,8 @@ ApplicationWindow {
             height: parent.height - 100
 
             SpectrumItem {
+                id: spectrum
+                objectName: "spectrum"
                 anchors.fill: parent
                 lowColor: "#23beff"
                 highColor: "#aa5aff"
@@ -68,6 +63,15 @@ ApplicationWindow {
                 font.pixelSize: 14
             }
         }
+    }
+
+    // One lightweight GUI timer schedules scene-graph updates. DSP itself
+    // remains on the dedicated audio worker thread.
+    Timer {
+        interval: 16
+        repeat: true
+        running: window.visible
+        onTriggered: spectrum.requestUpdate()
     }
 
     Component.onDestruction: audioEngine.stop()
