@@ -9,6 +9,7 @@ namespace {
 constexpr float Pi = std::numbers::pi_v<float>;
 constexpr float Attack = 0.55F;
 constexpr float Release = 0.12F;
+constexpr float LogNormalization = 2.302585093F; // ln(10)
 }
 
 FftProcessor::FftProcessor(SpectrumFrame& output) : m_output(output)
@@ -16,6 +17,19 @@ FftProcessor::FftProcessor(SpectrumFrame& output) : m_output(output)
     for (std::size_t i = 0; i < FftSize; ++i) {
         const float phase = static_cast<float>(i) / static_cast<float>(FftSize - 1);
         m_window[i] = 0.5F - 0.5F * std::cos(2.0F * Pi * phase);
+    }
+
+    // Precompute the logarithmic bin ranges once instead of calling pow()
+    // for every band on every FFT hop.
+    const float ratio = std::pow(static_cast<float>(FftSize / 2),
+                                 1.0F / static_cast<float>(SpectrumBandCount));
+    for (std::size_t band = 0; band < SpectrumBandCount; ++band) {
+        m_bandStart[band] = static_cast<std::size_t>(
+            std::floor(std::pow(ratio, static_cast<float>(band))));
+        m_bandEnd[band] = std::max(m_bandStart[band] + 1,
+            static_cast<std::size_t>(
+                std::floor(std::pow(ratio, static_cast<float>(band + 1)))));
+        m_bandEnd[band] = std::min(m_bandEnd[band], FftSize / 2);
     }
 }
 
@@ -45,7 +59,6 @@ void FftProcessor::pushSamples(const float* samples, std::size_t count) noexcept
 
 void FftProcessor::fft(std::array<std::complex<float>, FftSize>& data) noexcept
 {
-    // In-place radix-2 Cooley-Tukey FFT.
     for (std::size_t i = 1, j = 0; i < FftSize; ++i) {
         std::size_t bit = FftSize >> 1;
         for (; j & bit; bit >>= 1)
@@ -81,26 +94,25 @@ void FftProcessor::analyze() noexcept
     fft(m_fft);
 
     std::array<float, SpectrumBandCount> levels{};
-    constexpr float minBin = 1.0F;
-    constexpr float maxBin = static_cast<float>(FftSize / 2);
-    const float ratio = std::pow(maxBin / minBin,
-                                 1.0F / static_cast<float>(SpectrumBandCount));
+    constexpr float amplitudeScale = 4.0F / static_cast<float>(FftSize);
 
     for (std::size_t band = 0; band < SpectrumBandCount; ++band) {
-        const auto first = static_cast<std::size_t>(
-            std::floor(minBin * std::pow(ratio, static_cast<float>(band))));
-        const auto last = std::max(first + 1, static_cast<std::size_t>(
-            std::floor(minBin * std::pow(ratio, static_cast<float>(band + 1)))));
-
-        float sum = 0.0F;
+        const auto first = m_bandStart[band];
+        const auto last = m_bandEnd[band];
+        float power = 0.0F;
         std::size_t bins = 0;
-        for (std::size_t bin = first; bin < std::min(last, FftSize / 2); ++bin) {
-            sum += std::abs(m_fft[bin]);
+
+        for (std::size_t bin = first; bin < last; ++bin) {
+            power += std::norm(m_fft[bin]);
             ++bins;
         }
-        const float magnitude = bins ? sum / static_cast<float>(bins) : 0.0F;
-        const float scaled = std::clamp(std::log1p(magnitude * 18.0F) / 3.0F,
-                                        0.0F, 1.0F);
+
+        const float rmsMagnitude = bins
+            ? std::sqrt(power / static_cast<float>(bins)) : 0.0F;
+        const float amplitude = rmsMagnitude * amplitudeScale;
+        const float scaled = std::clamp(
+            std::log1p(amplitude * 9.0F) / LogNormalization, 0.0F, 1.0F);
+
         const float coefficient = scaled > m_smoothed[band] ? Attack : Release;
         m_smoothed[band] += (scaled - m_smoothed[band]) * coefficient;
         levels[band] = m_smoothed[band];
