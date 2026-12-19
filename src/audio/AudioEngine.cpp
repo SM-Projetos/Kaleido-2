@@ -98,7 +98,6 @@ void AudioEngine::loadFile(const QUrl& url)
         return;
     setErrorString({});
     m_player->setSource(url);
-    emit sourceChanged();
     QMetaObject::invokeMethod(m_worker, "reset", Qt::QueuedConnection);
 }
 
