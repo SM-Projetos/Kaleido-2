@@ -7,7 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 QuickDialogs2 Multimedia)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickLayouts QuickControls2 QuickDialogs2 Multimedia)
 
 qt_standard_project_setup(REQUIRES 6.8)
 
@@ -33,7 +33,7 @@ qt_add_qml_module(kaleido
 
 target_include_directories(kaleido PRIVATE src)
 target_link_libraries(kaleido PRIVATE
-    Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::QuickDialogs2 Qt6::Multimedia
+    Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickLayouts Qt6::QuickControls2 Qt6::QuickDialogs2 Qt6::Multimedia
 )
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
