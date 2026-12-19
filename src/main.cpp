@@ -29,7 +29,5 @@ int main(int argc, char* argv[])
         return 1;
 
     spectrum->setFrame(&audioEngine.spectrumFrame());
-    audioEngine.start();
-
     return app.exec();
 }
