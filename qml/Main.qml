@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import QtQuick.Dialogs
 import Kaleido
 
@@ -29,7 +30,7 @@ ApplicationWindow {
         anchors.margins: 32
         spacing: 18
 
-        Row {
+        RowLayout {
             width: parent.width
             spacing: 16
 
