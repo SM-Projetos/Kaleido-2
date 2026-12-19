@@ -7,10 +7,11 @@
 #include <QThread>
 #include <QUrl>
 
-namespace Kaleido {
-class AudioBufferWorker;
 class QAudioBufferOutput;
 class QAudioOutput;
+
+namespace Kaleido {
+class AudioBufferWorker;
 
 class AudioEngine final : public QObject {
     Q_OBJECT
