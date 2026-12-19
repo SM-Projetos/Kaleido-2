@@ -4,6 +4,7 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQuickItem>
 #include <QtQml>
 
 int main(int argc, char* argv[])
@@ -22,6 +23,13 @@ int main(int argc, char* argv[])
     if (engine.rootObjects().isEmpty())
         return 1;
 
+    auto* spectrum = engine.rootObjects().constFirst()->findChild<Kaleido::SpectrumItem*>(
+        QStringLiteral("spectrum"));
+    if (!spectrum)
+        return 1;
+
+    spectrum->setFrame(&audioEngine.spectrumFrame());
     audioEngine.start();
+
     return app.exec();
 }
