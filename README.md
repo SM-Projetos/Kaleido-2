@@ -1,17 +1,21 @@
 # Kaleido
 
-Kaleido is a Linux-first audio visualization application built with C++ and Qt 6.
+Kaleido is a Linux-first audio player and real-time visualizer built with C++20 and Qt 6.
 
-## Development
+## Current implementation
 
-The initial implementation is being developed on a dedicated feature branch. See `docs/ARCHITECTURE.md` for the design and `docs/PERFORMANCE.md` for performance goals and validation methodology.
+- Local audio-file playback through `QMediaPlayer`.
+- Decoded PCM tap through `QAudioBufferOutput` (Qt 6.8+, FFmpeg backend).
+- DSP on a dedicated worker thread.
+- 2048-sample radix-2 FFT, 512-sample hop, Hann window and 64 logarithmic bands.
+- One Qt Quick Scene Graph geometry node renders all spectrum bars.
 
 ## Requirements
 
 - CMake 3.21+
 - C++20 compiler
-- Qt 6 (Quick, Multimedia, ShaderTools)
-- Qt 6 development tools
+- Qt 6.8+ (Core, Gui, Qml, Quick, Multimedia)
+- Qt Multimedia FFmpeg backend for `QAudioBufferOutput`
 
 ## Build
 
@@ -20,6 +24,8 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 ```
 
-## Status
+## Important limitations
 
-Early development. Performance targets are design goals until measured on target hardware.
+The current prototype plays local files selected by the user. It does not yet provide playlists, metadata/lyrics, system-wide audio loopback, or persistent settings. `QAudioBufferOutput` is documented by Qt as supported with the FFmpeg multimedia backend.
+
+Performance figures are targets until measured on real hardware. See `docs/PERFORMANCE.md`.
