@@ -6,7 +6,7 @@
 
 namespace Kaleido {
 
-class SpectrumItem final : public QQuickItem {
+class SpectrumItem : public QQuickItem {
     Q_OBJECT
     Q_PROPERTY(QColor lowColor READ lowColor WRITE setLowColor NOTIFY colorsChanged)
     Q_PROPERTY(QColor highColor READ highColor WRITE setHighColor NOTIFY colorsChanged)
